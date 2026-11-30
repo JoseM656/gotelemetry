@@ -24,7 +24,7 @@
           
           src = ./.;
 
-          vendorHash = "sha256-komX1AmHt2NoF1x6xsNa2RFkfVzOXfYEMPhT0zwMxjw="; 
+          vendorHash = "sha256-mv6St/QxVBzVr5HzEbpk9sPQKV3ejnyMgE2uTleiYnA="; 
 
           env.CGO_ENABLED = "0";
 
