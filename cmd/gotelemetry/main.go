@@ -15,7 +15,7 @@ var BuildVersion = ""
 var ConfigPath = ""
 
 // Hardcodeado con intención.
-var JSONVersion = "v1"
+var JSONVersion = "v1.1"
 
 // Resuelto en la primera ejecución
 var Hostname = ""

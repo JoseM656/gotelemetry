@@ -26,7 +26,7 @@ type CollectorsConfig struct {
 	RAM     CollectorConfig `yaml:"ram"`
 	Swap    CollectorConfig `yaml:"swap"`
 	Storage CollectorConfig `yaml:"storage"`
-	GPU     CollectorConfig `yaml:"gpu"`
+	GPU     CollectorGpu    `yaml:"gpu"`
 }
 
 // Elegir que exporters usar.
@@ -43,6 +43,12 @@ type BooleanStandar struct {
 type CollectorConfig struct {
 	Enabled  bool     `yaml:"enabled"`
 	Interval Duration `yaml:"interval"`
+}
+
+type CollectorGpu struct {
+	Enabled  bool     `yaml:"enabled"`
+	Interval Duration `yaml:"interval"`
+	Cards    []string `yaml:"cards"`
 }
 
 type LogExporter struct {
@@ -72,7 +78,7 @@ func DefaultConfig() Config {
 			RAM:     CollectorConfig{Enabled: true, Interval: defaultInterval},
 			Swap:    CollectorConfig{Enabled: true, Interval: defaultInterval},
 			Storage: CollectorConfig{Enabled: false, Interval: defaultInterval},
-			GPU:     CollectorConfig{Enabled: false, Interval: defaultInterval},
+			GPU:     CollectorGpu{Enabled: false, Interval: defaultInterval, Cards: []string{}},
 		},
 
 		Output: OutputConfig{

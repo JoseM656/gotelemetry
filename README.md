@@ -3,7 +3,7 @@
 Robust monolithic daemon for telemetry and power consumption monitoring designed for Linux servers. Export information about various components using json in stdout, log files, and more.
 
 ```json
-{"hostname":"MACHINA-GEN-X","version":"v1","timestamp":"2026-11-07T20:36:04Z","local_timestamp":"2026-11-07T17:36:04-03:00","component":"cpu","interval":5000,"pretty_interval":"5s","data":{"User":1254318,"Nice":348,"System":376742,"Idle":34050078,"Iowait":40766,"IRQ":103512,"SoftIRQ":51245,"Steal":0}}
+{"hostname":"MACHINA-GEN-X","version":"v1.1","timestamp":"2026-11-07T20:36:04Z","local_timestamp":"2026-11-07T17:36:04-03:00","component":"cpu","interval":5000,"pretty_interval":"5s","data":{"User":1254318,"Nice":348,"System":376742,"Idle":34050078,"Iowait":40766,"IRQ":103512,"SoftIRQ":51245,"Steal":0}}
 ```
 
 ## Installation
@@ -57,8 +57,10 @@ collectors:
         enabled: false
         interval: 1h
     gpu:
-        enabled: false
+        enabled: true
         interval: 5s
+        cards: ["card1"] # Select what slot you want to read (if is empty it will search automatically)
+        # Intel cards will need sudo or root.
 ```
 
 > Use units like ms, s or h.

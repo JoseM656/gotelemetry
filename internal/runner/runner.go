@@ -67,7 +67,8 @@ func Run(cfg config.Config) {
 
 	if cfg.Collectors.GPU.Enabled {
 		wg.Add(1)
-		go runCollector(ctx, &wg, "gpu", cfg.Collectors.GPU.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, collector.ReadGPU)
+		gpuReader := collector.NewGPUReader(cfg.Collectors.GPU.Cards)
+		go runCollector(ctx, &wg, "gpu", cfg.Collectors.GPU.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, gpuReader.Read)
 	}
 
 	fmt.Fprintln(os.Stderr, "Running on background. Use Ctrl+C or SIGTERM for exit.")
