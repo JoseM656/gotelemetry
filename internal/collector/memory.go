@@ -9,7 +9,11 @@ import (
 )
 
 type RAMStats struct {
-	TotalKB, FreeKB, AvailableKB, BuffersKB, CachedKB uint64
+	TotalKB     uint64 `json:"total_kb"`
+	FreeKB      uint64 `json:"free_kb"`
+	AvailableKB uint64 `json:"available_kb"`
+	BuffersKB   uint64 `json:"buffers_kb"`
+	CachedKB    uint64 `json:"cached_kb"`
 }
 
 func ReadRAM() (RAMStats, error) {

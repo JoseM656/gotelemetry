@@ -9,7 +9,14 @@ import (
 )
 
 type CPUStats struct {
-	User, Nice, System, Idle, Iowait, IRQ, SoftIRQ, Steal uint64
+	User    uint64 `json:"user"`
+	Nice    uint64 `json:"nice"`
+	System  uint64 `json:"system"`
+	Idle    uint64 `json:"idle"`
+	Iowait  uint64 `json:"iowait"`
+	IRQ     uint64 `json:"irq"`
+	SoftIRQ uint64 `json:"soft_irq"`
+	Steal   uint64 `json:"steal"`
 }
 
 func ReadCPU() (CPUStats, error) {

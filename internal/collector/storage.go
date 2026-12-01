@@ -9,10 +9,10 @@ import (
 )
 
 type StorageStats struct {
-	MountPoint string
-	TotalBytes uint64
-	FreeBytes  uint64
-	UsedBytes  uint64
+	MountPoint string `json:"mount_point"`
+	TotalBytes uint64 `json:"total_bytes"`
+	FreeBytes  uint64 `json:"free_bytes"`
+	UsedBytes  uint64 `json:"used_bytes"`
 }
 
 // pseudoFilesystems son tipos que no representan almacenamiento físico real
