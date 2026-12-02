@@ -21,6 +21,7 @@ type GPUStats struct {
 	UsagePercent   *uint64 `json:"usage_percent,omitempty"`
 	BusyNs         *uint64 `json:"busy_ns,omitempty"`
 	FreqMHz        *uint64 `json:"freq_mhz,omitempty"`
+	MaxFreqMHz     *uint64 `json:"max_freq_mhz,omitempty"`
 	VRAMUsedBytes  *uint64 `json:"vram_used_bytes,omitempty"`
 	VRAMTotalBytes *uint64 `json:"vram_total_bytes,omitempty"`
 }
@@ -181,7 +182,7 @@ func readAMDGPU(card, devicePath string) (GPUStats, error) {
 		return GPUStats{}, fmt.Errorf("read gpu (amd): %w", err)
 	}
 
-	freqMHz, err := readAMDFreqMHz(devicePath)
+	freqMHz, maxFreqMHz, err := readAMDFreqsMHz(devicePath)
 	if err != nil {
 		return GPUStats{}, fmt.Errorf("read gpu (amd): %w", err)
 	}
@@ -201,27 +202,38 @@ func readAMDGPU(card, devicePath string) (GPUStats, error) {
 		Vendor:         "amd",
 		UsagePercent:   &busy,
 		FreqMHz:        freqMHz,
+		MaxFreqMHz:     maxFreqMHz,
 		VRAMUsedBytes:  vramUsed,
 		VRAMTotalBytes: vramTotal,
 	}, nil
 }
 
-func readAMDFreqMHz(devicePath string) (*uint64, error) {
+func readAMDFreqsMHz(devicePath string) (curMHz *uint64, maxMHz *uint64, err error) {
 	matches, err := filepath.Glob(filepath.Join(devicePath, "hwmon", "hwmon*", "freq1_input"))
 	if err != nil {
-		return nil, fmt.Errorf("glob freq: %w", err)
+		return nil, nil, fmt.Errorf("glob freq: %w", err)
 	}
 	if len(matches) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 
-	hz, err := readSysfsUint64Optional(matches[0])
-	if err != nil || hz == nil {
-		return nil, err
+	hwmonDir := filepath.Dir(matches[0])
+
+	if hz, err := readSysfsUint64Optional(filepath.Join(hwmonDir, "freq1_input")); err != nil {
+		return nil, nil, err
+	} else if hz != nil {
+		v := *hz / 1_000_000
+		curMHz = &v
 	}
 
-	mhz := *hz / 1_000_000
-	return &mhz, nil
+	if maxHz, err := readSysfsUint64Optional(filepath.Join(hwmonDir, "freq1_max")); err != nil {
+		return nil, nil, err
+	} else if maxHz != nil {
+		v := *maxHz / 1_000_000
+		maxMHz = &v
+	}
+
+	return curMHz, maxMHz, nil
 }
 
 // === Intel ===
@@ -273,17 +285,22 @@ func readIntelGPU(card string, fd int) (GPUStats, error) {
 	}
 	busyNs := binary.NativeEndian.Uint64(buf[:])
 
-	freqPath := filepath.Join("/sys/class/drm", card, "gt_act_freq_mhz")
-	freqMHz, err := readSysfsUint64Optional(freqPath)
+	freqMHz, err := readSysfsUint64Optional(filepath.Join("/sys/class/drm", card, "gt_act_freq_mhz"))
 	if err != nil {
 		return GPUStats{}, fmt.Errorf("read gpu (intel freq): %w", err)
 	}
 
+	maxFreqMHz, err := readSysfsUint64Optional(filepath.Join("/sys/class/drm", card, "gt_max_freq_mhz"))
+	if err != nil {
+		return GPUStats{}, fmt.Errorf("read gpu (intel max freq): %w", err)
+	}
+
 	return GPUStats{
-		Card:    card,
-		Vendor:  "intel",
-		BusyNs:  &busyNs,
-		FreqMHz: freqMHz,
+		Card:       card,
+		Vendor:     "intel",
+		BusyNs:     &busyNs,
+		FreqMHz:    freqMHz,
+		MaxFreqMHz: maxFreqMHz,
 	}, nil
 }
 
@@ -314,7 +331,7 @@ func readNvidiaGPU(card string) (GPUStats, error) {
 	out, err := exec.Command(
 		"nvidia-smi",
 		"-i", idx,
-		"--query-gpu=utilization.gpu,clocks.current.graphics,memory.used,memory.total",
+		"--query-gpu=utilization.gpu,clocks.current.graphics,clocks.max.graphics,memory.used,memory.total",
 		"--format=csv,noheader,nounits",
 	).Output()
 	if err != nil {
