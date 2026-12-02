@@ -34,7 +34,8 @@ func ReadRAM() (RAMStats, error) {
 // ---------- Swap ----------
 
 type SwapStats struct {
-	TotalKB, FreeKB uint64
+	TotalKB uint64 `json:"total_kb"`
+	FreeKB  uint64 `json:"free_kb"`
 }
 
 func ReadSwap() (SwapStats, error) {

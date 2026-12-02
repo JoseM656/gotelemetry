@@ -3,7 +3,7 @@
 Robust monolithic daemon for telemetry and power consumption monitoring designed for Linux servers. Export information about various components using json in stdout, log files, and more.
 
 ```json
-{"hostname": "MACHINA-GEN-X","version": "v1.1","timestamp": "2026-12-02T14:21:03Z","component": "cpu","interval": 5000,"pretty_interval": "5s","data":{"user": 134874,"nice": 83,"system": 33883,"idle": 3307204,"iowait": 4234,"irq": 13783,"soft_irq": 6807,"steal": 0,"load_1m": 2.76,"load_5m": 2.07,"load_15m": 1.55,"freq_mhz": 644}}
+{"hostname": "MACHINA-GEN-X","version": "v1.1","timestamp": "2026-12-02T18:10:42Z","component": "cpu","interval": 5000,"pretty_interval": "5s","data": {"user": 894203,"nice": 364,"system": 358959,"idle": 14857328,"iowait": 33766,"irq": 93711,"soft_irq": 38773,"steal": 0,"load_1m": 0.65,"load_5m": 1.07,"load_15m": 1.11,"threads": 12,"freq_mhz": 928,"max_freq_mhz": 4600}}
 ```
 
 ```json
@@ -11,23 +11,25 @@ Robust monolithic daemon for telemetry and power consumption monitoring designed
 {
   "hostname": "MACHINA-GEN-X",
   "version": "v1.1",
-  "timestamp": "2026-12-02T14:21:03Z",
+  "timestamp": "2026-12-02T18:10:42Z",
   "component": "cpu",
   "interval": 5000,
   "pretty_interval": "5s",
   "data": {
-    "user": 134874,
-    "nice": 83,
-    "system": 33883,
-    "idle": 3307204,
-    "iowait": 4234,
-    "irq": 13783,
-    "soft_irq": 6807,
+    "user": 894203,
+    "nice": 364,
+    "system": 358959,
+    "idle": 14857328,
+    "iowait": 33766,
+    "irq": 93711,
+    "soft_irq": 38773,
     "steal": 0,
-    "load_1m": 2.76,
-    "load_5m": 2.07,
-    "load_15m": 1.55,
-    "freq_mhz": 644
+    "load_1m": 0.65,
+    "load_5m": 1.07,
+    "load_15m": 1.11,
+    "threads": 12,
+    "freq_mhz": 928,
+    "max_freq_mhz": 4600
   }
 }
 ```
