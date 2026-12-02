@@ -3,12 +3,38 @@
 Robust monolithic daemon for telemetry and power consumption monitoring designed for Linux servers. Export information about various components using json in stdout, log files, and more.
 
 ```json
-{"hostname":"MACHINA-GEN-X","version":"v1.1","timestamp":"2026-11-07T20:36:04Z","local_timestamp":"2026-11-07T17:36:04-03:00","component":"cpu","interval":5000,"pretty_interval":"5s","data":{"User":1254318,"Nice":348,"System":376742,"Idle":34050078,"Iowait":40766,"IRQ":103512,"SoftIRQ":51245,"Steal":0}}
+{"hostname": "MACHINA-GEN-X","version": "v1.1","timestamp": "2026-12-02T14:21:03Z","component": "cpu","interval": 5000,"pretty_interval": "5s","data":{"user": 134874,"nice": 83,"system": 33883,"idle": 3307204,"iowait": 4234,"irq": 13783,"soft_irq": 6807,"steal": 0,"load_1m": 2.76,"load_5m": 2.07,"load_15m": 1.55,"freq_mhz": 644}}
+```
+
+```json
+# using jq
+{
+  "hostname": "MACHINA-GEN-X",
+  "version": "v1.1",
+  "timestamp": "2026-12-02T14:21:03Z",
+  "component": "cpu",
+  "interval": 5000,
+  "pretty_interval": "5s",
+  "data": {
+    "user": 134874,
+    "nice": 83,
+    "system": 33883,
+    "idle": 3307204,
+    "iowait": 4234,
+    "irq": 13783,
+    "soft_irq": 6807,
+    "steal": 0,
+    "load_1m": 2.76,
+    "load_5m": 2.07,
+    "load_15m": 1.55,
+    "freq_mhz": 644
+  }
+}
 ```
 
 ## Installation
 
-For installation you can download the releases or use make:
+For installation **you can download the releases** or use make:
 
 ```bash
 git clone <repo-url>
