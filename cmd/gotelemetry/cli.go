@@ -60,6 +60,14 @@ func ParseFlags() Options {
 		},
 	}
 
+	var infoCmd = &cobra.Command{
+		Use:   "info",
+		Short: "Display static information like OS, kernel, etc.",
+		Run: func(cmd *cobra.Command, args []string) {
+			opts.Command = "info"
+		},
+	}
+
 	// Flag global --path (-p) disponible para cualquier comando
 	rootCmd.PersistentFlags().StringVarP(&opts.ConfigPath, "path", "p", "", "Custom path for configuration")
 
@@ -67,6 +75,7 @@ func ParseFlags() Options {
 	rootCmd.AddCommand(versionCmd)
 	rootCmd.AddCommand(regenCmd)
 	rootCmd.AddCommand(pathCmd)
+	rootCmd.AddCommand(infoCmd)
 
 	// Ejecutar el parser de Cobra
 	err := rootCmd.Execute()
