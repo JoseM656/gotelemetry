@@ -1,11 +1,13 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/JoseM656/gotelemetry/internal/collector"
 	"github.com/JoseM656/gotelemetry/internal/config"
 	"github.com/JoseM656/gotelemetry/internal/runner"
 )
@@ -124,6 +126,22 @@ func main() {
 		ConfigPath = fallbackPath()
 		fmt.Printf("The config path is aiming to: %q\n", ConfigPath)
 		os.Exit(0)
+
+	case "info":
+
+		static, err := collector.ReadSystemInfo()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error parsing static information:%v", err)
+			os.Exit(1)
+		}
+
+		out, err := json.MarshalIndent(static, "", "  ")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error with CLI output:%v", err)
+			os.Exit(1)
+		}
+
+		fmt.Println(string(out))
 
 	// Si se ejecuta gotelemetry sin opción cobra activa rootCmd.
 	case "daemon":
