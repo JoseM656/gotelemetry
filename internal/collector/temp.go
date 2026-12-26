@@ -67,18 +67,18 @@ func NewTempReader() *TempReader {
 	}
 
 	if !hasCPU {
-		fmt.Fprintln(os.Stderr, "warning: no CPU sensors found in hwmon")
+		fmt.Fprintln(os.Stderr, "read temp: warning: no CPU sensors found in hwmon")
 	}
 	if !hasGPU {
 		sources := detectExpectedGPUSources()
 		if len(sources) > 0 {
-			fmt.Fprintf(os.Stderr, "warning: no GPU sensors found (%s)\n", strings.Join(sources, ", "))
+			fmt.Fprintf(os.Stderr, "read temp: warning: no GPU sensors found (%s)\n", strings.Join(sources, ", "))
 		} else {
-			fmt.Fprintln(os.Stderr, "warning: no GPU sensors found")
+			fmt.Fprintln(os.Stderr, "read temp: warning: no GPU sensors found")
 		}
 	}
 	if !hasStorage {
-		fmt.Fprintln(os.Stderr, "warning: no storage sensors found in hwmon")
+		fmt.Fprintln(os.Stderr, "read temp: warning: no storage sensors found in hwmon")
 	}
 
 	return r
@@ -124,7 +124,7 @@ func (r *TempReader) scanHwmon() {
 	for _, dir := range dirs {
 		nameBytes, err := os.ReadFile(filepath.Join(dir, "name"))
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "error: name could not be read in %s: %v\n", dir, err)
+			fmt.Fprintf(os.Stderr, "read temp: error: name could not be read in %s: %v\n", dir, err)
 			continue
 		}
 		chip := strings.TrimSpace(string(nameBytes))
@@ -132,7 +132,7 @@ func (r *TempReader) scanHwmon() {
 
 		inputs, err := filepath.Glob(filepath.Join(dir, "temp*_input"))
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "warning: error searching for temp*_input in %s: %v\n", dir, err)
+			fmt.Fprintf(os.Stderr, "read temp: warning: error searching for temp*_input in %s: %v\n", dir, err)
 			continue
 		}
 		sort.Strings(inputs)
@@ -140,7 +140,7 @@ func (r *TempReader) scanHwmon() {
 		for _, inputPath := range inputs {
 			// Verificar lectura inicial para descartar sensores rotos o sin permiso
 			if _, err := readTempCelsius(inputPath); err != nil {
-				fmt.Fprintf(os.Stderr, "warning: omitting %s (%s): %v\n", chip, inputPath, err)
+				fmt.Fprintf(os.Stderr, "read temp: warning: omitting %s (%s): %v\n", chip, inputPath, err)
 				continue
 			}
 

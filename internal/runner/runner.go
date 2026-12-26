@@ -77,6 +77,12 @@ func Run(cfg config.Config) {
 		go runCollector(ctx, &wg, "temp", cfg.Collectors.Temp.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, tempReader.Read)
 	}
 
+	if cfg.Collectors.Power.Enabled {
+		wg.Add(1)
+		powerReader := collector.NewPowerReader()
+		go runCollector(ctx, &wg, "power", cfg.Collectors.Power.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, powerReader.Read)
+	}
+
 	fmt.Fprintln(os.Stderr, "Running on background. Use Ctrl+C or SIGTERM for exit.")
 
 	// Cerrar el contexto de runner si hay una señal o un error interno.
