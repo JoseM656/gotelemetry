@@ -27,6 +27,8 @@ type CollectorsConfig struct {
 	Swap    CollectorConfig `yaml:"swap"`
 	Storage CollectorConfig `yaml:"storage"`
 	GPU     CollectorGpu    `yaml:"gpu"`
+	Temp    CollectorConfig `yaml:"temperature"`
+	Power   CollectorConfig `yaml:"power"`
 }
 
 // Elegir que exporters usar.
@@ -79,6 +81,8 @@ func DefaultConfig() Config {
 			Swap:    CollectorConfig{Enabled: true, Interval: defaultInterval},
 			Storage: CollectorConfig{Enabled: false, Interval: defaultInterval},
 			GPU:     CollectorGpu{Enabled: false, Interval: defaultInterval, Cards: []string{}},
+			Temp:    CollectorConfig{Enabled: true, Interval: defaultInterval},
+			Power:   CollectorConfig{Enabled: false, Interval: defaultInterval},
 		},
 
 		Output: OutputConfig{

@@ -44,6 +44,8 @@ func Run(cfg config.Config) {
 	EnableLocalTimestamp := cfg.General.LocalTime.Enabled
 	EnablePrettyInterval := cfg.General.PrettyOutput.Enabled
 
+	fmt.Fprintln(os.Stderr, "Running on background. Use Ctrl+C or SIGTERM for exit.")
+
 	// Lanza cada trabajador segun su propia configuracion.
 	if cfg.Collectors.CPU.Enabled {
 		wg.Add(1)
@@ -71,7 +73,17 @@ func Run(cfg config.Config) {
 		go runCollector(ctx, &wg, "gpu", cfg.Collectors.GPU.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, gpuReader.Read)
 	}
 
-	fmt.Fprintln(os.Stderr, "Running on background. Use Ctrl+C or SIGTERM for exit.")
+	if cfg.Collectors.Temp.Enabled {
+		wg.Add(1)
+		tempReader := collector.NewTempReader()
+		go runCollector(ctx, &wg, "temp", cfg.Collectors.Temp.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, tempReader.Read)
+	}
+
+	if cfg.Collectors.Power.Enabled {
+		wg.Add(1)
+		powerReader := collector.NewPowerReader()
+		go runCollector(ctx, &wg, "power", cfg.Collectors.Power.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, powerReader.Read)
+	}
 
 	// Cerrar el contexto de runner si hay una señal o un error interno.
 	select {
@@ -104,7 +116,8 @@ func runCollector[T any](
 	name string,
 	interval time.Duration,
 	metricsChan chan<- []byte,
-	EnableLocalTimestamp bool, EnablePrettyInterval bool,
+	EnableLocalTimestamp bool,
+	EnablePrettyInterval bool,
 	readFn func() (T, error),
 ) {
 

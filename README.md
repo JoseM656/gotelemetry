@@ -1,34 +1,29 @@
 # go!telemetry
 
-Robust monolithic daemon for telemetry and power consumption monitoring designed for Linux servers. Export information about various components using json in stdout, log files, and more.
+Robust monolithic daemon for telemetry (memory, temperature, power, etc) monitoring designed for Linux servers. Export information about various components using json in stdout, log files, and more.
 
 ```json
-{"hostname": "MACHINA-GEN-X","version": "v1.1","timestamp": "2026-12-02T18:10:42Z","component": "cpu","interval": 5000,"pretty_interval": "5s","data": {"user": 894203,"nice": 364,"system": 358959,"idle": 14857328,"iowait": 33766,"irq": 93711,"soft_irq": 38773,"steal": 0,"load_1m": 0.65,"load_5m": 1.07,"load_15m": 1.11,"threads": 12,"freq_mhz": 928,"max_freq_mhz": 4600}}
-```
-
-```json
-# using jq
 {
   "hostname": "MACHINA-GEN-X",
-  "version": "v1.1",
-  "timestamp": "2026-12-02T18:10:42Z",
+  "version": "v1.2",
+  "timestamp": "2026-12-26T21:15:41Z",
   "component": "cpu",
   "interval": 5000,
   "pretty_interval": "5s",
   "data": {
-    "user": 894203,
-    "nice": 364,
-    "system": 358959,
-    "idle": 14857328,
-    "iowait": 33766,
-    "irq": 93711,
-    "soft_irq": 38773,
+    "user": 1504693,
+    "nice": 399,
+    "system": 302496,
+    "idle": 26675155,
+    "iowait": 35778,
+    "irq": 99651,
+    "soft_irq": 42974,
     "steal": 0,
-    "load_1m": 0.65,
-    "load_5m": 1.07,
+    "load_1m": 0.78,
+    "load_5m": 1.22,
     "load_15m": 1.11,
     "threads": 12,
-    "freq_mhz": 928,
+    "freq_mhz": 1160,
     "max_freq_mhz": 4600
   }
 }
@@ -87,8 +82,16 @@ collectors:
     gpu:
         enabled: true
         interval: 5s
-        cards: ["card1"] # Select what slot you want to read (if is empty it will search automatically)
-        # Intel cards will need sudo or root.
+        cards: ["card1"] # Select what slot you want to read (if is empty it will search automatically) Intel cards will need sudo or root.
+    # Intel's IGPU will fail. The number of sensors depends on how many are exposed, according to the hardware.
+    temperature:
+        enabled: true
+        interval: 5s
+    # This probably will need root or udev rule.
+    power: 
+        enabled: true
+        interval: 5s
+
 ```
 
 > Use units like ms, s or h.
