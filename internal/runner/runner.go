@@ -44,6 +44,8 @@ func Run(cfg config.Config) {
 	EnableLocalTimestamp := cfg.General.LocalTime.Enabled
 	EnablePrettyInterval := cfg.General.PrettyOutput.Enabled
 
+	fmt.Fprintln(os.Stderr, "Running on background. Use Ctrl+C or SIGTERM for exit.")
+
 	// Lanza cada trabajador segun su propia configuracion.
 	if cfg.Collectors.CPU.Enabled {
 		wg.Add(1)
@@ -82,8 +84,6 @@ func Run(cfg config.Config) {
 		powerReader := collector.NewPowerReader()
 		go runCollector(ctx, &wg, "power", cfg.Collectors.Power.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, powerReader.Read)
 	}
-
-	fmt.Fprintln(os.Stderr, "Running on background. Use Ctrl+C or SIGTERM for exit.")
 
 	// Cerrar el contexto de runner si hay una señal o un error interno.
 	select {

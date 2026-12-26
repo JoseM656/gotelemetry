@@ -77,7 +77,7 @@ func StartDispatcher(ctx context.Context, cfg config.Config, metricsChan <-chan 
 
 	var logChan chan []byte
 	if loggerEnabled {
-		fmt.Fprintf(os.Stderr, "exporting logs in %s\n", cfg.Output.LOG.Path)
+		fmt.Fprintf(os.Stderr, "exporting logs in %q\n", cfg.Output.LOG.Path)
 		logChan = make(chan []byte, 64)
 		wg.Add(1)
 		go runExporterWorker(
