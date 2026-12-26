@@ -71,6 +71,12 @@ func Run(cfg config.Config) {
 		go runCollector(ctx, &wg, "gpu", cfg.Collectors.GPU.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, gpuReader.Read)
 	}
 
+	if cfg.Collectors.Temp.Enabled {
+		wg.Add(1)
+		tempReader := collector.NewTempReader()
+		go runCollector(ctx, &wg, "temp", cfg.Collectors.Temp.Interval.Duration, metricsChan, EnableLocalTimestamp, EnablePrettyInterval, tempReader.Read)
+	}
+
 	fmt.Fprintln(os.Stderr, "Running on background. Use Ctrl+C or SIGTERM for exit.")
 
 	// Cerrar el contexto de runner si hay una señal o un error interno.
@@ -104,7 +110,8 @@ func runCollector[T any](
 	name string,
 	interval time.Duration,
 	metricsChan chan<- []byte,
-	EnableLocalTimestamp bool, EnablePrettyInterval bool,
+	EnableLocalTimestamp bool,
+	EnablePrettyInterval bool,
 	readFn func() (T, error),
 ) {
 

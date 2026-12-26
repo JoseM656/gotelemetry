@@ -1,3 +1,10 @@
+/*
+	José Morata (moratajose656@gmail.com)
+
+	This code is protected by the BSD 3-Clause License. I hope you find it useful.
+
+*/
+
 package main
 
 import (
@@ -17,7 +24,7 @@ var BuildVersion = ""
 var ConfigPath = ""
 
 // Hardcodeado con intención.
-var JSONVersion = "v1.1"
+var JSONVersion = "v1.2"
 
 // Resuelto en la primera ejecución
 var Hostname = ""
