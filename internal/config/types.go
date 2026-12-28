@@ -35,6 +35,7 @@ type CollectorsConfig struct {
 type OutputConfig struct {
 	LOG    LogExporter    `yaml:"logger"`
 	STDOUT BooleanStandar `yaml:"stdout"`
+	PORT   PortExporter   `yaml:"port"`
 }
 
 // Struct generico para todos los que solo requieran un booleano.
@@ -56,6 +57,11 @@ type CollectorGpu struct {
 type LogExporter struct {
 	Enabled bool   `yaml:"enabled"`
 	Path    string `yaml:"path"`
+}
+
+type PortExporter struct {
+	Enabled bool   `yaml:"enable"`
+	Addr    string `yaml:"Addr"`
 }
 
 // Duration envuelve time.Duration para poder escribir "5s" o "1m" en el
@@ -88,6 +94,7 @@ func DefaultConfig() Config {
 		Output: OutputConfig{
 			LOG:    LogExporter{Enabled: false, Path: ""},
 			STDOUT: BooleanStandar{Enabled: true},
+			PORT:   PortExporter{Enabled: false, Addr: "127.0.0.1:9180"},
 		},
 	}
 }
