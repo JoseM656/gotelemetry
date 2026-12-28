@@ -1,6 +1,6 @@
 # go!telemetry
 
-Robust monolithic daemon for telemetry (memory, temperature, power, etc) monitoring designed for Linux servers. Export information about various components using json in stdout, log files, and more.
+Robust monolithic daemon for telemetry (memory, temperature, power, etc) monitoring designed for Linux servers. Export information about various components using json in stdout, log files and http.
 
 ```json
 {
@@ -66,6 +66,9 @@ output:
         path: "~/Documentos/logs" # put here where do you want .log files
     stdout:
         enabled: false
+    port:
+        enable: true
+        Addr: 127.0.0.1:9180
 collectors:
     cpu:
         enabled: true
@@ -101,7 +104,19 @@ collectors:
 - `local_timestamp` add an extra field to the JSON (`"local_timestamp":"2026-11-07T17:36:04-03:00"`) containing the local time, default is in UTC.
 - `pretty_interval_output` add an extra field to the JSON (`"pretty_interval":"5s"`) containing the interval in seconds or minutes, not milliseconds.
 
-You can regen the config file using `gotelemetry regen path/that/you/want`
+**`port` export information using a http server:**
+
+```sh
+curl -s [http://127.0.0.1:9180/api/v1/metrics](http://127.0.0.1:9180/api/v1/metrics)
+```
+
+> this returns an object containing all collectors (CPU, RAM, swap, GPU, storage, temperature, etc.) using their latest snapshot.
+
+```sh
+curl -s "[http://127.0.0.1:9180/api/v1/metrics?component=cpu](http://127.0.0.1:9180/api/v1/metrics?component=cpu)"
+```
+
+> It only returns the last JSON of `cpu`.
 
 ### Config path
 
@@ -115,7 +130,7 @@ export GOTELEMETRY_CONFIG_PATH="~/.config/gotelemetry/config.yml"
 
 This is useful if you dont want to use sudo, because the default path is `/etc/gotelemetry/config.yml`.
 
-### CLI
+## CLI
 
 On the CLI you can regenerate or select a config file using:
 
@@ -126,7 +141,7 @@ gotelemtery regen --path ~/.config/gotelemetry/config.yml
 gotelemetry --path ~/.config/gotelemetry/config.yml
 ```
 
-In that way you can have multiple configurations files.
+In that way you can have multiple configurations files. And avoid using env variables.
 
 ## Usage
 

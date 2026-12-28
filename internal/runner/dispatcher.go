@@ -41,9 +41,10 @@ func runExporterWorker(
 func StartDispatcher(ctx context.Context, cfg config.Config, metricsChan <-chan []byte, cancel context.CancelFunc) {
 	stdoutEnabled := cfg.Output.STDOUT.Enabled
 	loggerEnabled := cfg.Output.LOG.Enabled
+	portEnabled := cfg.Output.PORT.Enabled
 
 	// 1. Validación fail-fast al arrancar
-	if !stdoutEnabled && !loggerEnabled {
+	if !stdoutEnabled && !loggerEnabled && !portEnabled {
 		fmt.Fprintln(os.Stderr, "error: there isn't selected an exporter for telemetry. Check config file. Exiting...")
 		cancel()
 		return
@@ -51,6 +52,12 @@ func StartDispatcher(ctx context.Context, cfg config.Config, metricsChan <-chan 
 
 	if loggerEnabled && cfg.Output.LOG.Path == "" {
 		fmt.Fprintf(os.Stderr, "error: log path is empty, add one or disable this exporter. Exiting...\n")
+		cancel()
+		return
+	}
+
+	if portEnabled && cfg.Output.PORT.Addr == "" {
+		fmt.Fprintf(os.Stderr, "error: port address is empty, add one or disable this exporter. Exiting...\n")
 		cancel()
 		return
 	}
@@ -94,6 +101,25 @@ func StartDispatcher(ctx context.Context, cfg config.Config, metricsChan <-chan 
 		)
 	}
 
+	var portChan chan []byte
+	if portEnabled {
+		fmt.Fprintf(os.Stderr, "exporting logs on address %q\n", cfg.Output.PORT.Addr)
+		portChan = make(chan []byte, 64)
+		wg.Add(1)
+		go runExporterWorker(
+			ctx,
+			portChan,
+			func(b []byte) error {
+				if err := exporter.PortExporter(b, cfg.Output.PORT.Addr); err != nil {
+					return fmt.Errorf("port exporter: %w", err)
+				}
+				return nil
+			},
+			errChan,
+			&wg,
+		)
+	}
+
 	// Cierre limpio de canales propios y espera de workers al salir del dispatcher
 	defer func() {
 		if stdoutChan != nil {
@@ -101,6 +127,9 @@ func StartDispatcher(ctx context.Context, cfg config.Config, metricsChan <-chan 
 		}
 		if logChan != nil {
 			close(logChan)
+		}
+		if portChan != nil {
+			close(portChan)
 		}
 		wg.Wait()
 
@@ -131,6 +160,9 @@ func StartDispatcher(ctx context.Context, cfg config.Config, metricsChan <-chan 
 			}
 			if loggerEnabled {
 				logChan <- payload
+			}
+			if portEnabled {
+				portChan <- payload
 			}
 		}
 	}
